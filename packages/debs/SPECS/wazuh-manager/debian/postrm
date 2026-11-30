@@ -5,8 +5,24 @@ set -e
 DIR="/var/ossec"
 WAZUH_TMP_DIR="${DIR}/packages_files/manager_config_files"
 
+# Modified for Cautus, December 2026: a failed installation or upgrade must not
+# rename or delete the existing configuration.
 case "$1" in
-    remove|failed-upgrade|abort-install|abort-upgrade|disappear)
+    failed-upgrade|abort-install|abort-upgrade)
+        # preinst may have moved the agent groups aside: put them back first.
+        if [ -d ${WAZUH_TMP_DIR}/agent-groups ] && [ ! -e ${DIR}/queue/agent-groups ]; then
+            mkdir -p ${DIR}/queue
+            mv ${WAZUH_TMP_DIR}/agent-groups ${DIR}/queue/
+        fi
+        if [ ! -d ${WAZUH_TMP_DIR}/agent-groups ]; then
+            rm -rf ${WAZUH_TMP_DIR}
+        fi
+        exit 0
+    ;;
+esac
+
+case "$1" in
+    remove|disappear)
 
         if [ -d ${WAZUH_TMP_DIR} ]; then
             rm -rf ${WAZUH_TMP_DIR}

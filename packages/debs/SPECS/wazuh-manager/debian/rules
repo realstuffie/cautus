@@ -77,6 +77,13 @@ override_dh_install:
 	sed -i "s:WAZUH_HOME_TMP:${INSTALLATION_DIR}:g" src/init/templates/wazuh-manager.service
 	install -m 0644 src/init/templates/wazuh-manager.service ${TARGET_DIR}/usr/lib/systemd/system/
 
+	# Cautus: add the backup functions to preinst and install the cautus-backup command
+	sed -i -e '/^#CAUTUS_BACKUP#$$/{r packages/debs/utils/cautus-backup.sh' -e 'd}' debian/preinst
+	grep -q '^cautus_backup_create()' debian/preinst
+	mkdir -p ${TARGET_DIR}/usr/sbin/
+	sed 's:^cb_default_home=.*:cb_default_home="$(INSTALLATION_DIR)":' packages/debs/utils/cautus-backup.sh > ${TARGET_DIR}/usr/sbin/cautus-backup
+	chmod 0750 ${TARGET_DIR}/usr/sbin/cautus-backup
+
 	# Generating permission restoration file for postinstall
 	mkdir -p ${TARGET_DIR}$(INSTALLATION_SCRIPTS_DIR)/
 

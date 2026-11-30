@@ -9,6 +9,26 @@ WAZUH_TMP_DIR="${DIR}/packages_files/manager_config_files"
 VERSION="$2"
 MAJOR=$(echo "$VERSION" | cut -dv -f2 | cut -d. -f1)
 
+# Modified for Cautus, December 2026: back up an existing installation first.
+CAUTUS_BACKUP_EMBEDDED="yes"
+#CAUTUS_BACKUP#
+
+case "$1" in
+    install|upgrade)
+        if [ -f "${DIR}/etc/ossec.conf" ]; then
+            if [ "${CAUTUS_SKIP_BACKUP:-0}" = "1" ]; then
+                echo "Cautus: skipping the backup because CAUTUS_SKIP_BACKUP=1."
+            elif cautus_backup=$(cautus_backup_create "${DIR}" preinstall); then
+                echo "Cautus: configuration saved to ${cautus_backup}"
+            else
+                echo "Cautus: the backup failed, so the installation stops here." >&2
+                echo "Cautus: to install without a backup, set CAUTUS_SKIP_BACKUP=1." >&2
+                exit 1
+            fi
+        fi
+    ;;
+esac
+
 # environment configuration
 if [ ! -d ${WAZUH_TMP_DIR} ]; then
     mkdir -p ${WAZUH_TMP_DIR}
