@@ -1,3 +1,19 @@
+# Cautus
+
+Cautus is a working name for an independent fork of Wazuh, based on the `v4.14.11` tag. It is not affiliated with or endorsed by Wazuh, Inc.
+
+**Status:** early development. The product, packages and binaries still use Wazuh names.
+
+Planned work (not yet implemented):
+
+- Compare vulnerability feed data with vendor sources, starting with Canonical.
+- Fix feed parsing problems once tests confirm them.
+- Add environment profiles, such as LXC and CI runners.
+
+See the [branding checklist](cautus/BRANDING.md). Copyright and license terms are in [LICENSE](LICENSE). The original Wazuh README follows.
+
+---
+
 # Wazuh
 
 [![Slack](https://img.shields.io/badge/slack-join-blue.svg)](https://wazuh.com/community/join-us-on-slack/)
